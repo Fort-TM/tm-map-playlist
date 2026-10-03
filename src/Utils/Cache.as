@@ -63,8 +63,8 @@ namespace Cache {
         int oldPb = GetPb(mapUid);
 
         if (oldPb > -1) {
-            if (stunt && pb <= oldPb) { 
-                return; 
+            if (stunt && pb <= oldPb) {
+                return;
             }
 
             if (!stunt && pb >= oldPb) {
@@ -90,8 +90,8 @@ namespace Cache {
         int oldPb = GetSessionPb(mapUid);
 
         if (oldPb > -1) {
-            if (stunt && pb <= oldPb) { 
-                return; 
+            if (stunt && pb <= oldPb) {
+                return;
             }
 
             if (!stunt && pb >= oldPb) {
@@ -145,7 +145,7 @@ namespace Cache {
         if (mapUid == "" || mapId == "") {
             return;
         }
-        
+
         if (!g_mapIds.Exists(mapUid)) {
             g_mapIds.Set(mapUid, mapId);
             g_mapUids.Set(mapId, mapUid);
@@ -157,9 +157,7 @@ namespace Cache {
             return null;
         }
 
-        Map@ map = cast<Map>(g_maps[mapUid]);
-
-        return map;
+        return cast<Map>(g_maps[mapUid]);
     }
 
     void SetMap(Map map) {

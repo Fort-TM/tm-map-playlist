@@ -160,9 +160,10 @@ namespace TMX {
             }
 
             AllTags.Sort(function(a, b) { return a.Name < b.Name; });
+
+            _Logging::Trace("[GetTags] Retrieved " + AllTags.Length + " tags from TMX.");
         } catch {
             _Logging::Error("[GetTags] An error occurred while fetching the tags from TMX: " + getExceptionInfo(), true);
-            return;
         }
     }
 }

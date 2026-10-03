@@ -4,6 +4,7 @@ void Main() {
 
         Meta::Plugin@ self = Meta::ExecutingPlugin();
         Meta::UnloadPlugin(self);
+        return;
     }
 
 #if !DEPENDENCY_WARRIORMEDALS
