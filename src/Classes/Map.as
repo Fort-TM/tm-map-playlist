@@ -5,6 +5,7 @@ class Map {
     string MapType;
     string Author = "Unknown";
     string Url;
+    int TmxId = 0;
     int AuthorScore = -1;
     int GoldScore = -1;
     int SilverScore = -1;
@@ -94,6 +95,7 @@ class Map {
             this.Uid = mapInfo.MapUid;
             this.MapType = CleanMapType(mapInfo.MapType);
             this.Author = mapInfo.Author;
+            this.TmxId = mapInfo.MapId;
             this.AuthorScore = mapInfo.AuthorScore;
             this.GoldScore = mapInfo.GoldScore;
             this.SilverScore = mapInfo.SilverScore;
@@ -139,9 +141,8 @@ class Map {
                 Cache::SetThumbnailUrl(this.Uid, json["ThumbnailUrl"]);
             }
 
-            if (json.HasKey("HasClones")) {
-                this.HasClones = json["HasClones"];
-            }
+            this.HasClones = json.Get("HasClones", false);
+            this.TmxId = json.Get("TmxId", 0);
 
             Cache::SetMap(this);
         } catch {
@@ -315,6 +316,7 @@ class Map {
             json["ThumbnailUrl"] = this.ThumbnailUrl;
             json["HasClones"] = this.HasClones;
             json["Vista"] = this.Vista;
+            json["TmxId"] = this.TmxId;
 
             Json::Value tagsArray = Json::Array();
 

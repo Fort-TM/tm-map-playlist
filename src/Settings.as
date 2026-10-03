@@ -77,6 +77,9 @@ bool S_MapSessionPb = false;
 bool S_MapSessionDelta = false;
 
 [Setting hidden]
+bool S_TmxId = false;
+
+[Setting hidden]
 bool S_MapButtons = true;
 
 [Setting hidden]
@@ -216,6 +219,7 @@ void RenderDisplaySettings() {
         S_MapDelta = true;
         S_MapSessionPb = false;
         S_MapSessionDelta = false;
+        S_TmxId = false;
         S_MapButtons = true;
 
         S_PlaylistName = true;
@@ -235,7 +239,7 @@ void RenderDisplaySettings() {
     S_ColoredNames = UI::Checkbox("Display colored map names", S_ColoredNames);
     S_MapThumbnail = UI::Checkbox("Display thumbnail when hovering a map name", S_MapThumbnail);
 
-    array<bool> mapValues = { S_MapName, S_MapAuthor, S_MapUrl, S_MapUid, S_MapGamemode, S_MapVista, S_MapTags, S_MapMedals, S_MapPb, S_MapDelta, S_MapSessionPb, S_MapSessionDelta, S_MapButtons };
+    array<bool> mapValues = { S_MapName, S_MapAuthor, S_MapUrl, S_MapUid, S_MapGamemode, S_MapVista, S_MapTags, S_MapMedals, S_MapPb, S_MapDelta, S_MapSessionPb, S_MapSessionDelta, S_TmxId, S_MapButtons };
     string mapComboText = GetComboText(mapValues);
 
     UI::SetNextItemWidth(145);
@@ -252,6 +256,7 @@ void RenderDisplaySettings() {
         S_MapDelta = UI::Checkbox("Delta##Map", S_MapDelta);
         S_MapSessionPb = UI::Checkbox("Session PB##Map", S_MapSessionPb);
         S_MapSessionDelta = UI::Checkbox("Session Delta##Map", S_MapSessionDelta);
+        S_TmxId = UI::Checkbox("TMX ID##Map", S_TmxId);
         S_MapButtons = UI::Checkbox("Buttons##Map", S_MapButtons);
 
         UI::EndCombo();

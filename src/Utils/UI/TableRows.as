@@ -74,7 +74,7 @@ namespace UI {
                 if (UI::IsItemHovered()) {
                     UI::SetMouseCursor(UI::MouseCursor::Hand);
                 }
-                
+
                 if (UI::IsItemClicked()) {
                     UI::OpenPopup("TagsPopup" + map.Index);
                 }
@@ -153,6 +153,33 @@ namespace UI {
             if (map.HasSessionPb) {
                 int medalScore = map.GetMedalScore(S_MainMedal);
                 UI::Text(UI::FormatDelta(medalScore, map.SessionPb, map.GameMode));
+            }
+        }
+
+        if (UI::TableNextColumn()) {
+            if (map.TmxId <= 0) {
+                UI::Text("-");
+            } else {
+                UI::Text(tostring(map.TmxId));
+
+                if (UI::IsItemHovered()) {
+                    UI::SetMouseCursor(UI::MouseCursor::Hand);
+                }
+
+                UI::SetItemTooltip("Left click to open map on TMX\n\nRight click to copy the TMX ID");
+
+                if (UI::IsItemClicked()) {
+#if DEPENDENCY_MANIAEXCHANGE
+                    ManiaExchange::ShowMapInfo(map.TmxId);
+#else
+                    OpenBrowserURL("https://trackmania.exchange/mapshow/" + map.TmxId);
+#endif
+                }
+
+                if (UI::IsItemClicked(UI::MouseButton::Right)) {
+                    IO::SetClipboard(tostring(map.TmxId));
+                    UI::ShowNotification(Icons::Clipboard + " TMX ID copied to clipboard");
+                }
             }
         }
 

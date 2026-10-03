@@ -14,7 +14,8 @@ namespace Sort {
         SortPb,
         SortDelta,
         SortSessionPb,
-        SortSessionDelta
+        SortSessionDelta,
+        SortTmxId
     };
 
     // -1 means A is lower, 1 means A is higher, 0 means it's a tie
@@ -134,6 +135,12 @@ namespace Sort {
         return Math::Clamp(aDelta - bDelta, -1, 1);
     }
 
+    int SortTmxId(Map@ a, Map@ b) {
+        if (a.TmxId == b.TmxId) return SortString(a.Name, b.Name);
+
+        return Math::Clamp(a.TmxId - b.TmxId, -1, 1);
+    }
+
     // Original code from Better TOTD by Xertrov
     void MapQuickSort(Map@[]@ arr, MapSort@ f, bool descending, int left = 0, int right = -1) {
         if (right < 0) right = arr.Length - 1;
@@ -176,7 +183,7 @@ namespace Sort {
             }
 
             switch (spec.ColumnIndex) {
-                case 13:
+                case 14:
                     // Can't sort buttons
                     continue;
                 default:
