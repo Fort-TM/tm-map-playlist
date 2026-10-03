@@ -119,6 +119,10 @@ namespace TM {
         return false;
     }
 
+    bool IsMapUid(const string &in uid) {
+        return Regex::IsMatch(uid, "^\\w{25,27}$");
+    }
+
     bool IsLoadingMap() {
         return g_loadingMap;
     }

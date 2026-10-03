@@ -285,7 +285,7 @@ class MapPlaylist {
     }
 
     void AddFromUid(const string &in uid) {
-        if (uid.Length < 25 || uid.Length > 27) {
+        if (!TM::IsMapUid(uid)) {
             _Logging::Error("Invalid UID \"" + uid + "\" received. Ignoring...", true);
             return;
         }
@@ -368,7 +368,7 @@ class MapPlaylist {
     void AddFromUrl(const string &in str) {
         _Logging::Debug("Adding URL \"" + str + "\"");
 
-        if (Regex::IsMatch(str, "\\d{1,6}")) {
+        if (TMX::IsMapId(str)) {
             this.AddFromTMXId(str);
         } else if (Regex::Contains(str, "https?:\\/\\/(www\\.)?trackmania\\.exchange\\/(mapgbx|maps\\/download|tracks|tracks\\/view|maps|maps\\/view|s\\/tr|mapshow)\\/\\d{1,6}", regexFlags)) {
             array<string> id = Regex::Search(str, "\\/(\\d{1,6})");
@@ -436,7 +436,7 @@ class MapPlaylist {
 
                 this.AddSeasonalCampaign(name);
             }
-        } else if (Regex::IsMatch(str, "\\w{25,27}", regexFlags)) {
+        } else if (TM::IsMapUid(str)) {
             this.AddFromUid(str);
         } else {
             _Logging::Warn("Unknown URL received, most features might fail to work properly.", true);
