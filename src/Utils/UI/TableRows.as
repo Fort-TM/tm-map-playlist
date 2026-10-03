@@ -101,11 +101,11 @@ namespace UI {
                     if (UI::Checkbox("##" + tag.Name, HasTag)) {
                         if (!HasTag) {
                             map.AddTag(tag);
-                            playlist.OnUpdatedMaps();
+                            startnew(CoroutineFunc(playlist.OnUpdatedMaps));
                         }
                     } else if (HasTag) {
                         map.RemoveTag(tag);
-                        playlist.OnUpdatedMaps();
+                        startnew(CoroutineFunc(playlist.OnUpdatedMaps));
                     }
 
                     UI::SameLine();

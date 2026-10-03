@@ -77,7 +77,19 @@ class MapPlaylist {
         this.Dirty = true;
     }
 
+    uint m_lastRequest = 0;
+
     void OnUpdatedMaps() {
+        uint now = Time::Now;
+        m_lastRequest = now;
+
+        sleep(50);
+
+        if (m_lastRequest > now) {
+            // Another update
+            return;
+        }
+
         this.columnWidths.Update(this.Maps);
         this.Dirty = true;
     }
@@ -100,7 +112,7 @@ class MapPlaylist {
                 startnew(TM::LoadMap, this.Maps[0]);
                 return;
             }
-            
+
             if (this.Maps.Length == 1) {
                 // No need to load the same map
                 return;
@@ -145,7 +157,7 @@ class MapPlaylist {
             }
 
             this.Maps.RemoveAt(index);
-            this.OnUpdatedMaps();
+            startnew(CoroutineFunc(this.OnUpdatedMaps));
         } catch {
             _Logging::Error("An error occurred while deleting a map: " + getExceptionInfo(), true);
             _Logging::Warn("Failed to delete map \"" + map.toString() + "\"");
@@ -250,22 +262,36 @@ class MapPlaylist {
     void AddMap(Map map) {
         _Logging::Trace("Adding " + map.toString() + " to the playlist");
 
-        for (uint i = 0; i < this.Maps.Length; i++) {
-            if (map == this.Maps[i]) {
-                _Logging::Warn("Duplicated map \"" + map.toString() + "\" detected. Skipping...");
-                return;
-            }
+        if (this.Maps.Find(map) > -1) {
+            _Logging::Warn("Duplicated map \"" + map.toString() + "\" detected. Skipping...");
+            return;
         }
 
         map.Index = this.Maps.Length + 1;
 
         this.Maps.InsertLast(map);
-        this.OnUpdatedMaps();
+        startnew(CoroutineFunc(this.OnUpdatedMaps));
 
         // only fetch PB if it's from the current playlist
         if (this is playlist) {
             startnew(TM::GetPb, map);
         }
+    }
+
+    void AddMultipleMaps(array<Map@> maps) {
+        _Logging::Trace("Adding " + maps.Length + " maps to the playlist");
+
+        foreach (Map map : maps) {
+            map.Index = this.Maps.Length + 1;
+            this.Maps.InsertLast(map);
+
+            // only fetch PB if it's from the current playlist
+            if (this is playlist) {
+                startnew(TM::GetPb, map);
+            }
+        }
+
+        startnew(CoroutineFunc(this.OnUpdatedMaps));
     }
 
     void AddCampaign(ref@ campRef) {
@@ -279,8 +305,26 @@ class MapPlaylist {
             yield();
         }
 
-        for (uint i = 0; i < campaign.MapList.Length; i++) {
-            this.AddMap(campaign.MapList[i]);
+        this.AddMultipleMaps(campaign.MapList);
+    }
+
+    void AddMultipleCampaigns(ref@ campsRef) {
+        array<TM::Campaign@> campaigns = cast<array<TM::Campaign@>>(campsRef);
+
+        _Logging::Debug("Adding " + campaigns.Length + " campaigns to the playlist");
+
+        for (uint c = 0; c < campaigns.Length; c++) {
+            campaigns[c].LoadMapData();
+
+            while (!campaigns[c].LoadedData) {
+                yield();
+            }
+
+            this.AddMultipleMaps(campaigns[c].MapList);
+
+            if (c < campaigns.Length - 1) {
+                sleep(500);
+            }
         }
     }
 
@@ -325,7 +369,7 @@ class MapPlaylist {
                 _Logging::Warn("Failed to add mappack to playlist! Mappack doesn't exist or is private.", true);
                 return;
             }
-            
+
             if (mappack.MapCount == 0) {
                 _Logging::Warn("Failed to add mappack to playlist! Mappack is empty.", true);
                 return;
@@ -333,13 +377,9 @@ class MapPlaylist {
 
             mappack.GetMaps();
 
-            array<Map@> maps = mappack.Maps;
+            this.AddMultipleMaps(mappack.Maps);
 
-            for (uint i = 0; i < maps.Length; i++) {
-                this.AddMap(maps[i]);
-            }
-
-            _Logging::Info("Added " + maps.Length + " maps to the playlist!");
+            _Logging::Info("Added " + mappack.Maps.Length + " maps to the playlist!");
         } catch {
             _Logging::Error("An error occurred while adding the maps from mappack ID #" + id + ": " + getExceptionInfo(), true);
         }
@@ -458,9 +498,7 @@ class MapPlaylist {
                 return;
             }
 
-            for (uint i = 0; i < folderMaps.Length; i++) {
-                this.AddMap(folderMaps[i]);
-            }
+            this.AddMultipleMaps(folderMaps);
         } catch {
             _Logging::Error("An error occurred while adding maps from folder in path \"" + path + "\": " + getExceptionInfo(), true);
         }
@@ -560,8 +598,8 @@ class MapPlaylist {
         if (mappack is null) {
             _Logging::Warn("Failed to add mappack to playlist! Mappack doesn't exist or is private.", true);
             return;
-        } 
-        
+        }
+
         if (mappack.MapCount == 0) {
             _Logging::Warn("Failed to add mappack to playlist! Mappack is empty.", true);
             return;
@@ -576,9 +614,7 @@ class MapPlaylist {
         if (selectMaps) {
             Renderables::Add(SelectMaps(FAVORITES));
         } else {
-            for (uint i = 0; i < FAVORITES.Length; i++) {
-                this.AddMap(FAVORITES[i]);
-            }
+            this.AddMultipleMaps(FAVORITES);
         }
     }
 }

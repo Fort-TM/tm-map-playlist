@@ -56,11 +56,7 @@ class SelectMaps: ModalDialog {
     }
 
     void AddToPlaylist() {
-        foreach (Map@ map : this.m_maps) {
-            if (IsSelected(map)) {
-                playlist.AddMap(map);
-            }
-        }
+        playlist.AddMultipleMaps(this.m_selectedMaps);
     }
 
     void RenderDialog() override {
