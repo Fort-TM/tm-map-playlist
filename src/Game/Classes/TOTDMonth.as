@@ -16,7 +16,11 @@ namespace TM {
 
                 for (uint i = 0; i < json["days"].Length; i++) {
                     Json::Value@ map = json["days"][i];
-                    this.MapUids.InsertLast(string(map["mapUid"]));
+
+                    // TOTD endpoint returns a day with an empty UID for the current day before COTD
+                    if (map["mapUid"] != "") {
+                        this.MapUids.InsertLast(string(map["mapUid"]));
+                    }
                 }
             } catch {
                 _Logging::Error("An error occurred while parsing the TOTD month info from Nadeo Services: " + getExceptionInfo(), true);
