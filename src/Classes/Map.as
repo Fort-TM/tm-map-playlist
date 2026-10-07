@@ -5,6 +5,7 @@ class Map {
     string MapType;
     string Author = "Unknown";
     string Url;
+    string OnlineMapId;
     int TmxId = 0;
     int AuthorScore = -1;
     int GoldScore = -1;
@@ -38,6 +39,7 @@ class Map {
             this.HasClones = map.HasClones;
             this.Vista = GetVistaFromName(map.CollectionName);
             this.VistaName = tostring(this.Vista).Replace("_", " ");
+            this.OnlineMapId = map.Id;
 
             string displayName = Cache::GetName(map.AuthorAccountId);
 
@@ -103,6 +105,7 @@ class Map {
             this.Tags = mapInfo.Tags;
             this.Vista = Vistas(mapInfo.EnvironmentId);
             this.VistaName = tostring(this.Vista).Replace("_", " ");
+            this.OnlineMapId = mapInfo.OnlineMapId;
 
             Cache::SetMapId(mapInfo.MapUid, mapInfo.OnlineMapId);
             Cache::SetThumbnailUrl(mapInfo.MapUid, mapInfo.ThumbnailUrl);

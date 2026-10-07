@@ -484,10 +484,14 @@ namespace TM {
         array<string> platformIds;
 
         foreach (Map@ map : maps) {
-            string mapId = Cache::GetMapId(map.Uid);
+            string mapId = map.OnlineMapId;
 
             if (mapId == "") {
-                continue;
+                mapId = Cache::GetMapId(map.Uid);
+
+                if (mapId == "") {
+                    continue;
+                }
             }
 
             switch (map.GameMode) {
