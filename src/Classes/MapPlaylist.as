@@ -95,7 +95,7 @@ class MapPlaylist {
     }
 
     void GetPlaylistPbs() {
-        foreach(Map@ map : this.Maps) {
+        foreach (Map@ map : this.Maps) {
             startnew(TM::GetPb, map);
         }
     }

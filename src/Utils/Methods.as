@@ -55,7 +55,7 @@ array<array<string>> Chunks(array<string> arr, uint maxLength) {
     for (uint i = 0; i < arr.Length; i += maxLength) {
         array<string> chunk;
 
-        for (uint j = i; j < i + maxLength && j < arr.Length; j++) {
+        for (int j = i; j < Math::Min(i + maxLength, arr.Length); j++) {
             chunk.InsertLast(arr[j]);
         }
 

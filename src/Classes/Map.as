@@ -16,7 +16,7 @@ class Map {
     int Index = -1;
     bool HasClones = false;
 
-    // Used in campaigns
+    // Used to sort lists and campaigns
     int Position = -1;
 
     Map() { }
@@ -186,8 +186,9 @@ class Map {
     }
 
     void RemoveTag(TMX::Tag@ tag) {
-        if (this.HasTag(tag)) {
-            int tagIndex = this.Tags.Find(tag);
+        int tagIndex = this.Tags.Find(tag);
+
+        if (tagIndex > -1) {
             this.Tags.RemoveAt(tagIndex);
         }
     }

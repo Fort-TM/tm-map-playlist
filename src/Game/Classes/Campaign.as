@@ -68,7 +68,7 @@ namespace TM {
 
             // Map_NadeoServices_GetListFromUid doesn't return maps in order
             if (this.MapList.Length > 1) {
-                this.MapList.Sort(function(a, b) { 
+                this.MapList.Sort(function(a, b) {
                     return a.Position < b.Position;
                 });
             }
