@@ -39,6 +39,7 @@ You can use the following sources:
 * Weekly grands
 * TOTD month
 * URLs
+* Lists
 
 For file and folder paths, you need to provide an absolute path!
 
@@ -51,6 +52,58 @@ For URLs, the plugin supports the following links:
 * Trackmania.com track
 * Trackmania.com club campaign
 * Trackmania.com seasonal campaign
+
+## Lists
+
+The plugin supports loading a list of maps by their UID or TMX ID. The list needs to be a text file (`.txt`) or a JSON (`.json`), and can **only** contain IDs and UIDs.
+
+For example, a text file containing the 5 most awarded TMX maps would look like this:
+
+```
+170211
+141492
+19387
+280172
+46951
+```
+
+You can also load them by their UIDs, like this:
+
+```
+DeepDip2__The_Storm_Is_Here
+d1I0RQQLjvUJLOmy9kiZDGX5E4e
+QleO8OiNAkIXrZs6r0YLSrLBjEi
+naTs1987Q0pynO5MRo9ZwsgDrj3
+Sdzu23n2L9zVrShaOMuvT5hjsjk
+```
+
+Similarly, a JSON file containing the map IDs would look like this:
+
+```json
+[
+	170211,
+	141492,
+	19387,
+	280172,
+	46951
+]
+```
+
+or with their UIDs:
+
+```json
+[
+	"DeepDip2__The_Storm_Is_Here",
+	"d1I0RQQLjvUJLOmy9kiZDGX5E4e",
+	"QleO8OiNAkIXrZs6r0YLSrLBjEi",
+	"naTs1987Q0pynO5MRo9ZwsgDrj3",
+	"Sdzu23n2L9zVrShaOMuvT5hjsjk"
+]
+```
+
+JSON files need to be an array containing the TMX IDs or map UIDs.
+
+**Note:** The plugin might not respect the order when adding a list containing both map UIDs and TMX IDs!
 
 ## Credits
 

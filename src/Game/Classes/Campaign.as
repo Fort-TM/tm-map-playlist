@@ -57,13 +57,12 @@ namespace TM {
         }
 
         void GetMaps() {
-            auto maps = TM::GetMultipleMapsFromUids(this.MapUids);
+            array<Map@> maps = TM::GetMultipleMapsFromUids(this.MapUids);
 
             // Position is needed because anonymous functions can't access MapUids directly
             for (uint i = 0; i < maps.Length; i++) {
-                Map@ map = Map(maps[i]);
-                map.Position = this.MapUids.Find(map.Uid);
-                this.MapList.InsertLast(map);
+                maps[i].Position = this.MapUids.Find(maps[i].Uid);
+                this.MapList.InsertLast(maps[i]);
             }
 
             // Map_NadeoServices_GetListFromUid doesn't return maps in order

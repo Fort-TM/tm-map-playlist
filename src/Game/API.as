@@ -27,31 +27,60 @@ namespace TM {
         return map;
     }
 
-    MwFastBuffer<CNadeoServicesMap@> GetMultipleMapsFromUids(array<string> uids) {
+    array<Map@> GetMultipleMapsFromUids(array<string> uids) {
         _Logging::Trace("[GetMultipleMapsFromUids] Getting " + uids.Length + " maps from UID.");
-        _Logging::Debug("[GetMultipleMapsFromUids] UIDs: " + Text::Join(uids, ", "));
 
-        MwFastBuffer<wstring> bufferUids;
+        array<array<string>> uidChunks = Chunks(uids, 250);
+        array<Map@> maps;
 
-        for (uint i = 0; i < uids.Length; i++) {
-            bufferUids.Add(uids[i]);
+        for (uint c = 0; c < uidChunks.Length; c++) {
+            yield();
+            _Logging::Debug("[GetMultipleMapsFromUids] UIDs: " + Text::Join(uidChunks[c], ", "));
+
+            MwFastBuffer<wstring> bufferUids;
+
+            for (uint i = 0; i < uidChunks[c].Length; i++) {
+                bufferUids.Add(uidChunks[c][i]);
+            }
+
+            auto app = cast<CGameManiaPlanet>(GetApp());
+            auto menu = app.MenuManager.MenuCustom_CurrentManiaApp;
+            auto userId = menu.UserMgr.Users[0].Id;
+            auto res = menu.DataFileMgr.Map_NadeoServices_GetListFromUid(userId, bufferUids);
+
+            WaitAndClearTaskLater(res, menu.DataFileMgr);
+
+            yield();
+
+            if (!res.HasSucceeded || res.HasFailed) {
+                _Logging::Error("[GetMultipleMapsFromUids] Failed to get maps from UIDs", true);
+                _Logging::Error("[GetMultipleMapsFromUids] Error " + res.ErrorCode + " - " + res.ErrorDescription);
+                return {};
+            }
+
+            for (uint i = 0; i < res.MapList.Length; i++) {
+                maps.InsertLast(Map(res.MapList[i]));
+            }
+
+            if (c < uidChunks.Length - 1) {
+                sleep(1000);
+            }
         }
 
-        auto app = cast<CGameManiaPlanet>(GetApp());
-        auto menu = app.MenuManager.MenuCustom_CurrentManiaApp;
-        auto userId = menu.UserMgr.Users[0].Id;
-        auto res = menu.DataFileMgr.Map_NadeoServices_GetListFromUid(userId, bufferUids);
-
-        WaitAndClearTaskLater(res, menu.DataFileMgr);
-
-        if (!res.HasSucceeded || res.HasFailed) {
-            _Logging::Error("[GetMultipleMapsFromUids] Failed to get maps from UIDs", true);
-            _Logging::Error("[GetMultipleMapsFromUids] Failed to get maps from UIDs: Error " + res.ErrorCode + " - " + res.ErrorDescription);
-            return MwFastBuffer<CNadeoServicesMap@>();
+        for (uint i = 0; i < maps.Length; i++) {
+            maps[i].Position = uids.Find(maps[i].Uid);
         }
 
-        _Logging::Info("[GetMultipleMapsFromUids] Found " + res.MapList.Length + " maps from " + uids.Length + " UIDs.");
-        return res.MapList;
+        // Map_NadeoServices_GetListFromUid doesn't return maps in order
+        if (maps.Length > 1) {
+            maps.Sort(function(a, b) {
+                return a.Position < b.Position;
+            });
+        }
+
+        _Logging::Info("[GetMultipleMapsFromUids] Found " + maps.Length + " maps from " + uids.Length + " UIDs.");
+
+        return maps;
     }
 
     void GetWeeklyShorts() {
@@ -605,17 +634,13 @@ namespace TM {
             return;
         }
 
-        array<array<string>> uidChunks = Chunks(uids, 275);
+        array<Map@> idMaps = GetMultipleMapsFromUids(uids);
 
-        for (uint c = 0; c < uidChunks.Length; c++) {
-            auto idMaps = GetMultipleMapsFromUids(uidChunks[c]);
+        _Logging::Debug("[GetMapIds] Found " + idMaps.Length + " map IDs from " + uids.Length + " UIDs.");
 
-            _Logging::Debug("[GetMapIds] Found " + idMaps.Length + " map IDs from " + uidChunks[c].Length + " UIDs.");
-
-            for (uint m = 0; m < idMaps.Length; m++) {
-                Cache::SetMapId(idMaps[m].Uid, idMaps[m].Id);
-                Cache::SetThumbnailUrl(idMaps[m].Uid, idMaps[m].ThumbnailUrl);
-            }
+        // Technically already cached in the constructor, but just to be sure
+        for (uint m = 0; m < idMaps.Length; m++) {
+            Cache::SetMapId(idMaps[m].Uid, idMaps[m].OnlineMapId);
         }
     }
 }

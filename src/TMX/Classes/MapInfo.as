@@ -14,6 +14,9 @@ namespace TMX {
         int BronzeScore;
         array<TMX::Tag@> Tags;
 
+        // Used to sort lists
+        int Position = -1;
+
         MapInfo(Json::Value@ json) {
             try {
                 _Logging::Debug("Loading MX map info response: " + Json::Write(json, true));

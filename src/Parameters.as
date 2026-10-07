@@ -86,5 +86,6 @@ enum Source {
     Favorites,
     File,
     Folder,
+    List_File,
     Last
 }

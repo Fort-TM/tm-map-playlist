@@ -252,6 +252,9 @@ class MapPlaylist {
             case Source::Folder:
                 startnew(CoroutineFuncUserdataString(this.AddFolder), CleanPath(field));
                 break;
+            case Source::List_File:
+                startnew(CoroutineFuncUserdataString(this.AddList), CleanPath(field));
+                break;
             case Source::URL:
             default:
                 startnew(CoroutineFuncUserdataString(this.AddFromUrl), field);
@@ -501,6 +504,26 @@ class MapPlaylist {
             this.AddMultipleMaps(folderMaps);
         } catch {
             _Logging::Error("An error occurred while adding maps from folder in path \"" + path + "\": " + getExceptionInfo(), true);
+        }
+    }
+
+    void AddList(const string &in path) {
+        try {
+            if (!IO::FolderExists(path)) {
+                _Logging::Warn("Failed to find list file in provided path. Make sure to use an absolute path!", true);
+                return;
+            }
+
+            array<Map@> listMaps = Files::GetMapsFromList(path);
+
+            if (listMaps.IsEmpty()) {
+                _Logging::Warn("Failed to find any maps from the provided list!", true);
+                return;
+            }
+
+            this.AddMultipleMaps(listMaps);
+        } catch {
+            _Logging::Error("An error occurred while adding maps from list file in path \"" + path + "\": " + getExceptionInfo(), true);
         }
     }
 

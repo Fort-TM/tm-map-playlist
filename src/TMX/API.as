@@ -28,6 +28,73 @@ namespace TMX {
         }
     }
 
+    array<TMX::MapInfo@> GetMultipleMapsFromIds(array<int> mapIds) {
+        array<array<int>> idChunks = Chunks(mapIds, 75);
+        array<TMX::MapInfo@> maps;
+
+        for (uint c = 0; c < idChunks.Length; c++) {
+            string idStr = "";
+
+            for (uint i = 0; i < idChunks[c].Length; i++) {
+                idStr += tostring(idChunks[c][i]);
+
+                if (i < idChunks[c].Length - 1) {
+                    idStr += ",";
+                }
+            }
+
+            string reqUrl = "https://trackmania.exchange/api/maps?count=1000&fields=" + MAP_FIELDS + "&id=" + idStr;
+
+            _Logging::Trace("[GetMultipleMapsFromIds] Fetching TMX maps with IDs " + idStr);
+
+            try {
+                Json::Value json = API::GetAsync(reqUrl);
+
+                _Logging::Debug("[GetMultipleMapsFromIds] JSON:" + Json::Write(json));
+
+                if (json.GetType() == Json::Type::Null || !json.HasKey("Results")) {
+                    _Logging::Error("[GetMultipleMapsFromIds] Something went wrong while fetching multiple maps by ID", true);
+                    return {};
+                }
+
+                if (json["Results"].Length == 0) {
+                    _Logging::Error("[GetMap] Failed to find maps with IDs " + idStr + ". Make sure the maps are not private or deleted.", true);
+                    return {};
+                }
+
+                for (uint i = 0; i < json["Results"].Length; i++) {
+                    maps.InsertLast(TMX::MapInfo(json["Results"][i]));
+                }
+            } catch {
+                _Logging::Error("[GetMultipleMapsFromIds] An error occurred while fetching maps with IDs " + idStr + " from TMX: " + getExceptionInfo(), true);
+                return {};
+            }
+
+            if (c < idChunks.Length - 1) {
+                sleep(1000);
+            }
+        }
+
+        for (uint i = 0; i < maps.Length; i++) {
+            maps[i].Position = mapIds.Find(maps[i].MapId);
+        }
+
+        // API doesn't return maps in order
+        if (maps.Length > 1) {
+            maps.Sort(function(a, b) {
+                return a.Position < b.Position;
+            });
+        }
+
+        if (maps.Length < mapIds.Length) {
+            _Logging::Warn("[GetMultipleMapsFromIds] Found " + maps.Length + " maps from " + mapIds.Length + " IDs. Some maps might be private or deleted.");
+        } else {
+            _Logging::Trace("[GetMultipleMapsFromIds] Found " + maps.Length + " maps from " + mapIds.Length + " IDs.");
+        }
+
+        return maps;
+    }
+
     TMX::MapInfo@ GetMapFromUid(const string &in mapUid) {
         string reqUrl = "https://trackmania.exchange/api/maps?count=1000&fields=" + MAP_FIELDS + "&uid=" + mapUid;
 

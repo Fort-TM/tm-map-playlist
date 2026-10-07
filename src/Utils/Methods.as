@@ -65,6 +65,31 @@ array<array<string>> Chunks(array<string> arr, uint maxLength) {
     return arrayChunks;
 }
 
+// duplicated because no generic types :(
+array<array<int>> Chunks(array<int> arr, uint maxLength) {
+    if (maxLength == 0) {
+        return {};
+    }
+
+    if (arr.Length <= maxLength) {
+        return { arr };
+    }
+
+    array<array<int>> arrayChunks;
+
+    for (uint i = 0; i < arr.Length; i += maxLength) {
+        array<int> chunk;
+
+        for (int j = i; j < Math::Min(i + maxLength, arr.Length); j++) {
+            chunk.InsertLast(arr[j]);
+        }
+
+        arrayChunks.InsertLast(chunk);
+    }
+
+    return arrayChunks;
+}
+
 string GetComboText(array<bool> values) {
     uint count = 0;
 
