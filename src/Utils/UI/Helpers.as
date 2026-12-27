@@ -36,7 +36,7 @@ namespace UI {
     // Padding
 
     void VPadding() {
-        UI::Dummy(vec2(0, 10));
+        UI::Dummy(vec2(0, int(10 * UI::GetScale())));
     }
 
     void VPadding(int y) {
@@ -48,9 +48,9 @@ namespace UI {
     }
 
     void PaddedSeparator(const string &in text) {
-        UI::VPadding(5);
+        UI::VPadding(int(5 * UI::GetScale()));
         UI::SeparatorText(text);
-        UI::VPadding(5);
+        UI::VPadding(int(5 * UI::GetScale()));
     }
 
     // Button
