@@ -1,4 +1,4 @@
-const bool HAS_PERMISSIONS          = OpenplanetHasPaidPermissions();
+const bool HAS_PERMISSIONS          = Permissions::OpenAdvancedMapEditor() && Permissions::PlayLocalMap();
 const string TEMP_MAP_FOLDER        = IO::FromUserGameFolder("Maps\\Temp\\");
 const string USER_FOLDER            = IO::FromUserGameFolder("");
 const string IDS_LOCATION           = IO::FromStorageFolder("map_ids.json");
