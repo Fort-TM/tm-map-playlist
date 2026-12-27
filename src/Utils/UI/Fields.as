@@ -165,7 +165,11 @@ namespace UI {
         UI::SameLine();
 
         if (UI::GreenButton("Add##CampaignButton") && g_campaign !is null) {
-            startnew(CoroutineFuncUserdata(playlist.AddCampaign), g_campaign);
+            if (g_campaign.Name == "All") {
+                startnew(CoroutineFuncUserdata(playlist.AddMultipleCampaigns), campaigns);
+            } else {
+                startnew(CoroutineFuncUserdata(playlist.AddCampaign), g_campaign);
+            }
             @g_campaign = null;
         }
 

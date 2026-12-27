@@ -85,6 +85,18 @@ namespace TM {
         return map.IdName.ToLower() == playlist.currentMap.Uid.ToLower();
     }
 
+    void InsertAllCampaign(array<TM::Campaign@>@ campaigns) {
+        TM::Campaign@ campaign = TM::Campaign();
+        campaign.Name = "All";
+        campaigns.InsertAt(0, campaign);
+    }
+
+    void InsertAllCampaign(array<TM::TOTDMonth@>@ campaigns) {
+        TM::TOTDMonth@ campaign = TM::TOTDMonth();
+        campaign.Name = "All";
+        campaigns.InsertAt(0, campaign);
+    }
+
     void ClosePauseMenu() {
         if (IsPauseMenuDisplayed()) {
             CSmArenaClient@ playground = cast<CSmArenaClient>(GetApp().CurrentPlayground);

@@ -5,6 +5,8 @@ namespace TM {
         int LastDay;
         int Month;
 
+        TOTDMonth() { }
+
         TOTDMonth(Json::Value@ json) {
             try {
                 _Logging::Debug("Loading TOTD month information: " + Json::Write(json, true));

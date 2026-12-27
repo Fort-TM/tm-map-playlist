@@ -127,6 +127,8 @@ namespace TM {
         }
 
         _Logging::Debug("[GetWeeklyShorts] Loaded " + weeks.Length + " weekly shorts weeks.");
+
+        InsertAllCampaign(WEEKLY_SHORTS);
     }
 
     void GetWeeklyGrands() {
@@ -173,6 +175,8 @@ namespace TM {
         }
 
         _Logging::Debug("[GetWeeklyGrands] Loaded " + weeks.Length + " weekly grands weeks.");
+
+        InsertAllCampaign(WEEKLY_GRANDS);
     }
 
     void GetSeasonalCampaigns() {
@@ -219,6 +223,8 @@ namespace TM {
         }
 
         _Logging::Debug("[GetSeasonalCampaigns] Loaded " + campaigns.Length + " seasonal campaigns.");
+
+        InsertAllCampaign(SEASONAL_CAMPAIGNS);
     }
 
     void GetFavorites() {
@@ -304,6 +310,8 @@ namespace TM {
         }
 
         _Logging::Debug("[GetTOTDMonths] Loaded " + TOTD_MONTHS.Length + " TOTD months.");
+
+        InsertAllCampaign(TOTD_MONTHS);
     }
 
     Campaign@ GetClubCampaign(int clubId, int campaignId) {
